@@ -1356,6 +1356,12 @@
     <!-- ========== End custome cursor ========== -->
 
 
+    <!-- 背景音乐：默认不播放，点击右下角按钮开启；preload=none 不占用首屏流量 -->
+    <audio id="bgMusic" src="./audio/烟火里的尘埃.mp3" loop preload="none"></audio>
+    <button id="musicToggle" class="music-toggle" type="button" aria-label="播放背景音乐" aria-pressed="false">
+        <span class="music-icon" aria-hidden="true">♪</span>
+    </button>
+
     <!-- 站点脚本：defer 按顺序执行，不阻塞首屏解析 -->
     <script src="assets/js/jquery.js" defer></script>
     <script src="assets/js/popper.min.js" defer></script>
@@ -1409,6 +1415,51 @@
                 tip.textContent = '已调起邮件客户端；如果没有反应，请直接复制上方邮箱发给我。';
                 tip.style.color = '#f4d50c';
             });
+        })();
+
+        // 背景音乐开关：默认静音，点击才播放，并记住上次选择
+        (function () {
+            var audio = document.getElementById('bgMusic');
+            var btn = document.getElementById('musicToggle');
+            if (!audio || !btn) return;
+
+            var icon = btn.querySelector('.music-icon');
+            var KEY = 'site-music-on';
+
+            function setState(playing) {
+                btn.classList.toggle('is-playing', playing);
+                btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+                btn.setAttribute('aria-label', playing ? '暂停背景音乐' : '播放背景音乐');
+                if (icon) icon.textContent = playing ? '❚❚' : '♪';
+            }
+
+            audio.volume = 0.35;
+
+            btn.addEventListener('click', function () {
+                if (audio.paused) {
+                    audio.play().then(function () {
+                        setState(true);
+                        try { localStorage.setItem(KEY, '1'); } catch (e) { }
+                    }).catch(function () {
+                        setState(false);
+                    });
+                } else {
+                    audio.pause();
+                    setState(false);
+                    try { localStorage.setItem(KEY, '0'); } catch (e) { }
+                }
+            });
+
+            // 恢复上次选择；若浏览器拦截自动播放，保持静音即可
+            try {
+                if (localStorage.getItem(KEY) === '1') {
+                    audio.play().then(function () {
+                        setState(true);
+                    }).catch(function () {
+                        setState(false);
+                    });
+                }
+            } catch (e) { }
         })();
     </script>
 

@@ -3841,3 +3841,58 @@ select:-webkit-autofill:focus {
     background: #f4d50c !important;
     border-radius: 2px;
 }
+
+/* ===== 背景音乐开关 ===== */
+.music-toggle {
+    position: fixed;
+    right: 28px;
+    bottom: 92px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(244, 213, 12, 0.4);
+    background: rgba(24, 24, 24, 0.85);
+    color: #f4d50c;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s, color 0.2s;
+}
+
+.music-toggle:hover {
+    border-color: #f4d50c;
+    transform: scale(1.06);
+}
+
+.music-toggle:focus-visible {
+    outline: 2px solid #f4d50c;
+    outline-offset: 2px;
+}
+
+.music-toggle.is-playing {
+    background: #f4d50c;
+    color: #181818;
+    border-color: #f4d50c;
+}
+
+.music-toggle.is-playing .music-icon {
+    animation: musicPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes musicPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+@media (max-width: 640px) {
+    .music-toggle {
+        right: 24px;
+        bottom: 84px;
+        width: 40px;
+        height: 40px;
+    }
+}
