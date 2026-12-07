@@ -238,3 +238,44 @@
         max-width: 85%;
     }
 }
+/* ===== 站点风格统一：深色头部 + 金色强调 ===== */
+.chat-header {
+    background: #222327;
+    border-bottom: 1px solid rgba(244, 213, 12, 0.35);
+}
+
+.chat-header-title {
+    color: #f4d50c;
+    font-weight: 500;
+}
+
+.chat-header-subtitle {
+    color: #9a9a9a;
+}
+
+.message.user .message-content {
+    background: #f4d50c;
+    color: #181818;
+}
+
+.chat-send-btn {
+    background: #f4d50c;
+    color: #181818;
+}
+
+.chat-send-btn:hover {
+    background: #e0c20a;
+}
+
+/* 折叠态：收成小圆钮，点击可重新展开 */
+.ai-chat-widget.collapsed .chat-header {
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    border-bottom: none;
+}
+
+.ai-chat-widget.collapsed .chat-header-title {
+    font-size: 11px;
+    letter-spacing: 0;
+}

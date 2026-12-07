@@ -3831,3 +3831,13 @@ select:-webkit-autofill:focus {
 }
 
 /*# sourceMappingURL=homepages.css.map */
+
+/* ===== 技能条视觉强化：金色进度 + 低对比底槽 ===== */
+#skills .skills-block .skils-information .skills-list .skills-bar-container li .bar-container {
+    background: rgba(255, 255, 255, 0.12) !important;
+}
+
+#skills .skills-block .skils-information .skills-list .skills-bar-container li .bar-container .progressbar {
+    background: #f4d50c !important;
+    border-radius: 2px;
+}
