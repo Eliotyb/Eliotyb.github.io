@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#091518">
+    <meta name="description" content="以退款工单为例，展示 Java Spring Boot 管理端通过 HTTP 调用 Python FastAPI 智能体服务，编排 RAG 检索、工具调用、失败重试和人工复核。">
+    <title>多 Agent 任务编排平台 · 阿彬学长的项目</title>
+    <link rel="icon" href="../assets/images/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/project-detail.css">
+    <link rel="stylesheet" href="../assets/css/agent-workflow.css">
+    <link rel="stylesheet" href="../assets/css/ai-chat-widget.css">
+    <script src="../assets/js/agent-workflow.js" defer></script>
+    <script src="../assets/js/ai-chat-widget.js" defer></script>
+</head>
+
+<body>
+    <header class="project-hero moon">
+        <nav class="wrap project-nav" aria-label="站点导航">
+            <a href="../index.html" class="brand" aria-label="阿彬学长，返回主页">
+                <img src="../assets/images/mark.svg" width="40" height="40" alt="">阿彬学长
+            </a>
+            <a href="../index.html#portfolio" class="back"><span aria-hidden="true">←</span> 返回项目列表</a>
+        </nav>
+        <div class="wrap project-heading">
+            <p class="project-number" lang="en">PROJECT 07 <span>/ 07</span></p>
+            <h1>多 Agent 任务编排平台</h1>
+            <p class="project-category">Java 管理端 · HTTP / JSON · Python Agent 端</p>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="workflow" aria-labelledby="example-title">
+            <div class="example-head">
+                <div>
+                    <p class="example-label">退款工单演示 <span>模拟数据</span></p>
+                    <h2 id="example-title">订单取消了，退款怎么还没到账？</h2>
+                </div>
+                <div class="scenarios" role="group" aria-label="选择工单场景" hidden>
+                    <button type="button" data-case="normal" aria-pressed="true">到账期内</button>
+                    <button type="button" data-case="overdue" aria-pressed="false">超过时限</button>
+                    <button type="button" data-case="timeout" aria-pressed="false">查询超时</button>
+                </div>
+            </div>
+
+            <div class="flow">
+                <div class="endpoint">
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                        <rect x="4" y="5" width="24" height="18" rx="3"/>
+                        <path d="M11 28h10m-5-5v5M9 15h4l2-5 3 8 2-5h3"/>
+                    </svg>
+                    <h3>Java 管理端</h3>
+                    <p>校验权限，创建工单</p>
+                </div>
+                <div class="transfer"><span>HTTP POST</span><i class="pulse" aria-hidden="true"></i></div>
+                <div class="agents">
+                    <h3>Python Agent 端</h3>
+                    <dl>
+                        <div><dt>知识检索 Agent</dt><dd>限 3 个工作日内到账</dd></div>
+                        <div><dt>订单查询 Agent</dt><dd id="order-state">已等待 2 个工作日</dd></div>
+                    </dl>
+                </div>
+                <div class="transfer"><span>GET 响应</span><i class="pulse" aria-hidden="true"></i></div>
+                <div class="endpoint">
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                        <path d="M11 6H8a3 3 0 0 0-3 3v17a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-3M10 18l4 4 8-9"/>
+                        <rect x="11" y="3" width="10" height="6" rx="2"/>
+                    </svg>
+                    <h3>Java 管理端</h3>
+                    <p id="decision">生成回复草稿</p>
+                </div>
+            </div>
+            <p class="outcome" role="status" aria-atomic="true">
+                <strong>处理结果</strong>
+                <span id="explanation">已等待 2 个工作日，仍在约定时限内。生成一份附带退款进度和规则出处的回复，交由客服确认。</span>
+            </p>
+            <details class="exchange" hidden>
+                <summary>查看 HTTP 请求与响应</summary>
+                <div class="messages">
+                    <div>
+                        <h3>提交任务</h3>
+                        <pre><code id="submit-example"></code></pre>
+                    </div>
+                    <div>
+                        <h3>查询执行结果</h3>
+                        <pre><code id="result-example"></code></pre>
+                    </div>
+                </div>
+            </details>
+        </section>
+
+        <div class="project-content">
+            <div class="project-copy">
+                <section>
+                    <h2>项目背景</h2>
+                    <p>一条退款咨询，客服需要先查订单，再核对支付渠道的到账规则。平台把这两项工作交给不同的智能体并行处理。客服可以在同一张工单里看到订单状态、引用的规则和建议回复。</p>
+                </section>
+                <section>
+                    <h2>两端如何协作</h2>
+                    <p><strong>Java 管理端</strong>用 Spring Boot 管理用户权限、工单和任务记录。它通过 HTTP 向 Python 服务提交 JSON 任务，拿到任务编号后就可以释放当前请求，后台再按编号查询进度。</p>
+                    <p><strong>Python Agent 端</strong>用 FastAPI 接收任务。编排 Agent 并行分派两个子任务。知识检索 Agent 用 RAG 找到适用条款，订单查询 Agent 调用只读工具核实进度。编排 Agent 汇总两份证据，将结构化结果返回给 Java。</p>
+                </section>
+                <section>
+                    <h2>重试与人工复核</h2>
+                    <p>同一工单重复提交时，Python 服务按幂等键返回已有任务编号。订单工具超时只重试失败的查询，保留已找到的条款。Java 端按业务规则决定后续操作，遇到超期或证据缺失就转人工，并记录任务编号、工具调用和复核结果。</p>
+                </section>
+            </div>
+            <aside class="project-meta" aria-label="项目概览">
+                <h2>我的角色</h2>
+                <p>Java 管理端开发、Python 智能体编排与 HTTP 接口设计</p>
+                <h2>技术栈</h2>
+                <ul class="stack">
+                    <li>Java</li>
+                    <li>Spring Boot</li>
+                    <li>Python</li>
+                    <li>FastAPI</li>
+                    <li>HTTP / JSON</li>
+                    <li>RAG</li>
+                    <li>工具调用</li>
+                </ul>
+                <a class="github" href="https://github.com/Eliotyb" target="_blank" rel="noopener">
+                    GitHub 主页 <span aria-hidden="true">↗</span>
+                </a>
+            </aside>
+        </div>
+    </main>
+
+    <nav class="wrap more-projects" aria-label="浏览其他项目">
+        <a href="microservices.html" rel="prev">
+            <span>← 上一个项目</span>微服务架构系统
+        </a>
+        <a href="order-system.html" rel="next">
+            <span>下一个项目 →</span>在线订餐系统
+        </a>
+    </nav>
+</body>
+</html>

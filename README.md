@@ -14,7 +14,7 @@ Java 为主、Python 为辅的 Agent 开发者作品集。静态站点，托管�
 
 ```
 index.html                  单页主站（关于 / 简历 / 项目 / 动态 / 联系）
-projects/                   6 个项目详情页，共享 assets/css/project-detail.css
+projects/                   7 个项目详情页，共享 assets/css/project-detail.css
 assets/css/                 portfolio.css、project-detail.css、ai-chat-widget.css
 assets/js/                  主页交互 portfolio.js 和站内问答 ai-chat-widget.js
 assets/images/              山水背景 moon.webp、river.webp、snow.webp 和标志 mark.svg

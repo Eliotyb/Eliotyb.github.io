@@ -594,6 +594,9 @@ footer a .icon { transform: rotate(-90deg); width: 17px; }
     .actions { gap: 10px; }
     .button { padding-inline: 16px; }
     .role { gap: .65em; letter-spacing: .02em; }
+    .projects a { grid-template-columns: 36px 1fr 22px; }
+    .projects h3 { font-size: 17px; }
+    .projects span:not(.index) { font-size: 12px; }
 }
 @media (orientation: landscape) and (max-height: 590px) {
     :root { --dock: 15px; }
