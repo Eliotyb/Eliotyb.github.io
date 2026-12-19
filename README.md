@@ -15,17 +15,17 @@ Java 为主、Python 为辅的 Agent 开发者作品集。静态站点，托管�
 ```
 index.html                  单页主站（关于 / 简历 / 项目 / 动态 / 联系）
 projects/                   6 个项目详情页，共享 assets/css/project-detail.css
-assets/main/                主站样式与组件（homepages.css 为入口）
-assets/css/                 project-detail.css、ai-chat-widget.css
-assets/js/                  主站脚本与站内问答（ai-chat-widget.js）
-assets/images/              WebP 图片资源
-selfintroduction/           详细自我介绍页
+assets/css/                 portfolio.css、project-detail.css、ai-chat-widget.css
+assets/js/                  主页交互 portfolio.js 和站内问答 ai-chat-widget.js
+assets/images/              山水背景 moon.webp、river.webp、snow.webp 和标志 mark.svg
+assets/fonts/               Ma Shan Zheng 题字子集与 OFL 许可
+selfintroduction/           详细介绍与微信页
 404.html / robots.txt / sitemap.xml
 ```
 
 ## 本地预览
 
-直接用浏览器打开 `index.html` 即可；如需模拟线上路径，可在根目录起一个静态服务：
+可以直接用浏览器打开 `index.html`。要测试 404 页等使用绝对路径的页面，可在根目录启动静态服务。
 
 ```bash
 python -m http.server 8000
@@ -40,8 +40,9 @@ python -m http.server 8000
 
 ## 维护说明
 
-- **联系表单**：静态站没有后端，表单通过 `mailto:` 调起邮件客户端，收件地址写在 `index.html` 底部的内联脚本里。
-- **站内问答**：`assets/js/ai-chat-widget.js` 顶部的 `knowledgeBase` 是关键词匹配的本地问答，不调用在线模型，不会产生网络请求。修改问答只需改这个对象。
-- **手机号**：页面上不出现明文，点击后由脚本拼接并转为 `tel:` 链接。
-- **可清理的大文件**：`audio/`（6.6MB）与 `video/`（3.6MB）目前未被页面引用，如需减小仓库体积可直接删除。
-- **技能条**：数值与宽度都由 `index.html` 内联控制，`custom.js` 不再覆盖。
+- **首屏** 支持按钮、键盘左右键和触屏横滑切换山水背景。月夜有流星，点按江面会泛起涟漪，雪景中有飘雪。系统开启“减少动态效果”后会停用视差、粒子和过渡动画。
+- **音乐** 首页引用 `audio/烟火里的尘埃.mp3`。首次访问默认静音，播放偏好保存在本地。
+- **项目** 首页列表中每个链接的 `data-tech` 控制筛选，多个语言之间用空格分隔。
+- **联系表单** 静态站通过 `mailto:` 打开邮件客户端，收件地址取自首页联系区的 `.email` 链接。首次点击“显示电话”后才会生成 `tel:` 链接。
+- **站内问答** 在 `assets/js/ai-chat-widget.js` 的 `knowledgeBase` 中维护问题和答案。关键词匹配在本地完成，不调用在线模型。
+- **技能条** 在 `index.html` 的 `.skills` 中同步调整显示百分比和 `meter` 的 `value`。

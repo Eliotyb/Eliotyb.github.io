@@ -3,64 +3,81 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>微服务架构系统 - 项目详情</title>
-    
-    <!-- AI Chat Widget CSS -->
-    <link href="../assets/css/ai-chat-widget.css" rel="stylesheet" />
-    <link href="../assets/css/project-detail.css" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#091518">
+    <meta name="description" content="企业级微服务架构系统，基于 Spring Cloud 和 Istio Service Mesh。包含服务配置、服务发现、负载均衡、分布式追踪等完整解决方案，支持 50+ 个微服务协调运作。">
+    <title>微服务架构系统 · 阿彬学长的项目</title>
+    <link rel="icon" href="../assets/images/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/project-detail.css">
+    <link rel="stylesheet" href="../assets/css/ai-chat-widget.css">
+    <script src="../assets/js/ai-chat-widget.js" defer></script>
 </head>
 
 <body>
-    <div class="project-detail">
-        <div class="project-content">
-            <img loading="lazy" decoding="async" src="../assets/images/microservices-display.svg" alt="微服务架构系统" class="project-image">
-            <h1 class="project-title">微服务架构系统</h1>
+    <header class="project-hero snow">
+        <nav class="wrap project-nav" aria-label="站点导航">
+            <a href="../index.html" class="brand" aria-label="阿彬学长，返回主页">
+                <img src="../assets/images/mark.svg" width="40" height="40" alt="">阿彬学长
+            </a>
+            <a href="../index.html#portfolio" class="back"><span aria-hidden="true">←</span> 返回项目列表</a>
+        </nav>
+        <div class="wrap project-heading">
+            <p class="project-number" lang="en">PROJECT 06 <span>/ 06</span></p>
+            <h1>微服务架构系统</h1>
             <p class="project-category">Spring Cloud + Service Mesh</p>
-            <p class="project-role">我的角色：Java 后端 · 服务拆分与协作</p>
-
-            <div class="project-description">
-                <h3>项目背景</h3>
-                <p>企业级微服务架构系统，基于Spring Cloud和Istio Service Mesh。包含服务配置、服务发现、负载均衡、分布式追踪等完整解决方案，支持50+个微服务协调运作。</p>
-
-                <h3>核心功能</h3>
-                <ul style="text-align: left; display: inline-block;">
-                    <li>✓ 服务注册与发现（Eureka）</li>
-                    <li>✓ 集中配置管理（Config Server）</li>
-                    <li>✓ 负载均衡（Ribbon/Feign）</li>
-                    <li>✓ 服务网格管理（Istio）</li>
-                    <li>✓ 分布式追踪（Jaeger）</li>
-                    <li>✓ 日志聚合分析（ELK Stack）</li>
-                </ul>
-
-                <h3>技术栈</h3>
-                <div style="text-align: center;">
-                    <span class="tech-stack">Java</span>
-                    <span class="tech-stack">Spring Cloud</span>
-                    <span class="tech-stack">Istio</span>
-                    <span class="tech-stack">Docker</span>
-                    <span class="tech-stack">Kubernetes</span>
-                    <span class="tech-stack">Prometheus</span>
-                    <span class="tech-stack">Grafana</span>
-                </div>
-
-                <h3>实现要点</h3>
-                <p>按业务域拆分服务，接口契约先定再并行开发；注册发现与配置中心统一接入；本地用 Docker Compose 拉起全套依赖，降低联调成本。</p>
-
-                <h3>源码</h3>
-                        <p><a href="https://github.com/Eliotyb" target="_blank" style="color: #f4d50c;">GitHub链接</a></p>
-            </div>
-
-            <div>
-                <a href="javascript:history.back()" class="project-link">← 返回项目列表</a>
-                <a href="../index.html" class="project-link">返回主页</a>
-            </div>
         </div>
-    </div>
+    </header>
 
-    <!-- AI Chat Widget Script -->
-    <script src="../assets/js/ai-chat-widget.js"></script>
+    <main class="wrap project-content">
+        <div class="project-copy">
+            <section>
+                <h2>项目背景</h2>
+                <p>企业级微服务架构系统，基于 Spring Cloud 和 Istio Service Mesh。包含服务配置、服务发现、负载均衡、分布式追踪等完整解决方案，支持 50+ 个微服务协调运作。</p>
+            </section>
+            <section>
+                <h2>核心功能</h2>
+                <ul class="features">
+                    <li>服务注册与发现（Eureka）</li>
+                    <li>集中配置管理（Config Server）</li>
+                    <li>负载均衡（Ribbon/Feign）</li>
+                    <li>服务网格管理（Istio）</li>
+                    <li>分布式追踪（Jaeger）</li>
+                    <li>日志聚合分析（ELK Stack）</li>
+                </ul>
+            </section>
+            <section>
+                <h2>实现要点</h2>
+                <p>按业务域拆分服务，接口契约先定再并行开发。注册发现与配置中心统一接入。本地用 Docker Compose 拉起全套依赖，降低联调成本。</p>
+            </section>
+        </div>
 
+        <aside class="project-meta" aria-label="项目概览">
+            <h2>我的角色</h2>
+            <p>Java 后端 · 服务拆分与协作</p>
+            <h2>技术栈</h2>
+            <ul class="stack">
+                <li>Java</li>
+                <li>Spring Cloud</li>
+                <li>Istio</li>
+                <li>Docker</li>
+                <li>Kubernetes</li>
+                <li>Prometheus</li>
+                <li>Grafana</li>
+            </ul>
+            <a class="github" href="https://github.com/Eliotyb" target="_blank" rel="noopener">
+                GitHub 主页 <span aria-hidden="true">↗</span>
+            </a>
+        </aside>
+    </main>
+
+    <nav class="wrap more-projects" aria-label="浏览其他项目">
+        <a href="api-gateway.html" rel="prev">
+            <span>← 上一个项目</span>API 网关系统
+        </a>
+        <a href="order-system.html" rel="next">
+            <span>下一个项目 →</span>在线订餐系统
+        </a>
+    </nav>
 </body>
 
 </html>

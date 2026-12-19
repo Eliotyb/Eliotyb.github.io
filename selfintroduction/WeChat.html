@@ -2,58 +2,32 @@
 <html lang="zh-CN">
 
 <head>
-    <meta charset="UTF-8">
-    <link rel="icon" href="../images/favicon.jpg">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>微信公众号关注</title>
-    <style>
-        body {
-            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: #f7f7f7;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .container {
-            max-width: 400px;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        h1 {
-            color: #07C160;
-            margin-bottom: 20px;
-            font-size: 24px;
-        }
-
-        p {
-            color: #f38353;
-            margin-bottom: 30px;
-            line-height: 1.6;
-        }
-
-        img {
-            max-width: 100%;
-            height: auto;
-            margin-bottom: 20px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08161b">
+  <title>添加微信 · 阿彬学长</title>
+  <link rel="icon" href="../assets/images/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/style.css">
 </head>
 
-<body>
-    <div class="container">
-        <h1>微信公众号</h1>
-        <img src="./img/微信.jpg" alt="微信公众号二维码">
-        <p>苔花如米小，也学牡丹开</p>
+<body class="wechat landscape">
+  <nav class="wrap toolbar" aria-label="站点导航">
+    <a class="home" href="../index.html#contact" aria-label="阿彬学长，返回主页">
+      <img src="../assets/images/mark.svg" width="40" height="40" alt="">
+      阿彬学长
+    </a>
+    <a class="nav-link" href="./self_introduction.html">个人介绍 <span aria-hidden="true">↗</span></a>
+  </nav>
+  <main class="wrap">
+    <div>
+      <p class="eyebrow">阿彬学长</p>
+      <h1>添加微信</h1>
+      <p>用微信扫一扫，或保存图片后从相册识别。</p>
+      <img class="qr" src="./img/微信.jpg" width="1074" height="1466" alt="微信名为时间海绵的个人二维码">
+      <a class="action" href="./img/微信.jpg" download="阿彬学长-微信.jpg">保存二维码 <span aria-hidden="true">↓</span></a>
     </div>
+    <p class="verse">苔花如米小，也学牡丹开</p>
+  </main>
 </body>
 
 </html>

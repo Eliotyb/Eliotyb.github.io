@@ -1,4 +1,4 @@
-/* AI 聊天小部件脚本 */
+/* 站内问答 */
 
 (function () {
     'use strict';
@@ -10,7 +10,7 @@
     // ===== 站内问答知识库 =====
     // 说明：这是基于关键词匹配的本地问答，不调用任何在线模型，
     // 因此不会产生网络请求，也不会泄露访客输入。
-    var knowledgeBase = {
+    const knowledgeBase = {
         greetings: [
             '你好，我是阿彬。想了解技术栈、项目，还是合作方式？',
             '我是阿彬，Java 为主、Python 为辅的 Agent 开发者。有什么想知道的，直接问。'
@@ -67,8 +67,8 @@
         project: {
             keywords: ['项目', '作品', '案例', '做过什么', 'portfolio'],
             answers: [
-                '项目区分两条线：Java 主干是订单、网关、任务调度；Python 侧翼是文本分类与推荐召回。每张卡片点进去都有技术方案和踩坑记录。',
-                '如果你想看完整交付流程，建议先看低代码业务后台和 Agent 任务编排这两个，最能体现我的工作方式。'
+                'Java 项目包括在线订餐、任务调度、API 网关和微服务架构。Python 项目有文本分类和推荐引擎，点进项目页就能看到实现细节。',
+                '可以先看在线订餐系统，了解我是怎么处理订单和库存的。对 Python 感兴趣的话，可以看看 AI 文本分类服务。'
             ]
         },
         resume: {
@@ -81,8 +81,8 @@
         contact: {
             keywords: ['联系', '合作', '报价', '价格', '接单', '外包', '微信', '邮箱', '电话'],
             answers: [
-                '可以直接发邮件到 3042366071@qq.com，或者用页面底部的表单，提交后会调起你的邮件客户端。',
-                '合作方式：远程优先，需求确认后给排期，按阶段交付可验证的版本。预算和周期说清楚，我会直接告诉你接不接。'
+                '可以直接发邮件到 3042366071@qq.com，或者用首页底部的表单，提交后会调起你的邮件客户端。',
+                '我优先考虑远程协作。可以把需求、预算和期望周期发到 3042366071@qq.com，我会据此评估排期。'
             ]
         },
         fallback: [
@@ -91,199 +91,142 @@
         ]
     };
 
-    class AIChatWidget {
-        constructor() {
-            // 注入 HTML 结构
-            this.injectHTML();
-
-            // 获取 DOM 元素
-            this.widget = document.getElementById('aiChatWidget');
-            this.messagesContainer = document.getElementById('chatMessages');
-            this.input = document.getElementById('chatInput');
-            this.sendBtn = document.getElementById('chatSendBtn');
-            this.header = document.getElementById('chatHeader');
-            this.closeBtn = document.getElementById('chatCloseBtn');
-            this.isCollapsed = false;
-
-            this.initEventListeners();
-            this.addWelcomeMessage();
-
-            // 默认收起为小圆钮，避免遮挡页面内容；点击标题栏展开
-            this.widget.classList.add('collapsed');
-            this.isCollapsed = true;
-            this.syncHeaderLabel();
-        }
-
-        syncHeaderLabel() {
-            const label = this.widget.querySelector('.chat-header-title');
-            if (label) label.textContent = this.isCollapsed ? '问答' : '站内问答';
-        }
-
-        injectHTML() {
-            // 在页面底部注入 HTML
-            const htmlContent = `
-                <div class="ai-chat-widget" id="aiChatWidget">
-                    <div class="chat-header" id="chatHeader">
-                        <div>
-                            <div class="chat-header-title">站内问答</div>
-                            <div class="chat-header-subtitle">关于我，直接问</div>
-                        </div>
-                        <div class="chat-header-right">
-                            <button class="chat-close-btn" id="chatCloseBtn">×</button>
-                        </div>
-                    </div>
-                    <div class="chat-messages" id="chatMessages"></div>
-                    <div class="chat-input-container">
-                        <input 
-                            type="text" 
-                            class="chat-input" 
-                            id="chatInput" 
-                            placeholder="输入你的问题..." 
-                            autocomplete="off"
-                        >
-                        <button class="chat-send-btn" id="chatSendBtn">↑</button>
-                    </div>
-                </div>
-            `;
-
-            const div = document.createElement('div');
-            div.innerHTML = htmlContent;
-            document.body.appendChild(div.firstElementChild);
-        }
-
-        initEventListeners() {
-            this.sendBtn.addEventListener('click', () => this.handleSendMessage());
-            this.input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    this.handleSendMessage();
-                }
-            });
-            this.header.addEventListener('click', () => this.toggleCollapse());
-            this.closeBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.toggleCollapse();
-            });
-        }
-
-        addWelcomeMessage() {
-            const welcomeMessage = knowledgeBase.greetings[Math.floor(Math.random() * knowledgeBase.greetings.length)];
-            this.addMessage(welcomeMessage, 'bot');
-        }
-
-        handleSendMessage() {
-            const message = this.input.value.trim();
-            if (!message) return;
-
-            // 添加用户消息
-            this.addMessage(message, 'user');
-            this.input.value = '';
-
-            // 显示"正在输入"指示器
-            this.showTypingIndicator();
-
-            // 模拟回复节奏，避免瞬间弹出一大段文字
-            setTimeout(() => {
-                const response = this.generateAIResponse(message);
-                this.removeTypingIndicator();
-                this.addMessage(response, 'bot');
-            }, 420 + Math.random() * 320);
-        }
-
-        addMessage(text, sender) {
-            const messageEl = document.createElement('div');
-            messageEl.className = `message ${sender}`;
-            messageEl.innerHTML = `<div class="message-content">${this.escapeHtml(text)}</div>`;
-            this.messagesContainer.appendChild(messageEl);
-            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
-        }
-
-        generateAIResponse(userMessage) {
-            const lowerCaseMessage = userMessage.toLowerCase();
-
-            // 遍历知识库
-            for (const category in knowledgeBase) {
-                if (knowledgeBase.hasOwnProperty(category)) {
-                    const item = knowledgeBase[category];
-                    if (item.keywords && item.answers) {
-                        // 处理项目详情
-                        if (category === 'project_details') {
-                            for (const project in item) {
-                                if (item.hasOwnProperty(project)) {
-                                    const projectItem = item[project];
-                                    if (projectItem.keywords.some(keyword => lowerCaseMessage.includes(keyword))) {
-                                        return projectItem.answers[Math.floor(Math.random() * projectItem.answers.length)];
-                                    }
-                                }
-                            }
-                        } else {
-                            if (item.keywords.some(keyword => lowerCaseMessage.includes(keyword))) {
-                                return item.answers[Math.floor(Math.random() * item.answers.length)];
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 如果没有找到匹配项，返回一个兜底回复
-            return knowledgeBase.fallback[Math.floor(Math.random() * knowledgeBase.fallback.length)];
-        }
-
-        showTypingIndicator() {
-            const indicator = document.createElement('div');
-            indicator.className = 'message bot';
-            indicator.id = 'typingIndicator';
-            indicator.innerHTML = `
-                <div class="typing-indicator">
-                    <span class="typing-dot"></span>
-                    <span class="typing-dot"></span>
-                    <span class="typing-dot"></span>
-                </div>
-            `;
-            this.messagesContainer.appendChild(indicator);
-            this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
-        }
-
-        removeTypingIndicator() {
-            const indicator = document.getElementById('typingIndicator');
-            if (indicator) indicator.remove();
-        }
-
-        toggleCollapse() {
-            this.isCollapsed = !this.isCollapsed;
-            if (this.isCollapsed) {
-                this.widget.classList.add('collapsed');
-            } else {
-                this.widget.classList.remove('collapsed');
-                // 展开后把焦点给输入框，并滚到最新消息
-                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
-                if (this.input) this.input.focus();
-            }
-            this.syncHeaderLabel();
-        }
-
-        minimizeWidget() {
-            this.widget.style.display = 'none';
-        }
-
-        escapeHtml(text) {
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return text.replace(/[&<>"']/g, m => map[m]);
-        }
+    function pick(items) {
+        return items[Math.floor(Math.random() * items.length)];
     }
 
-    // 页面加载完成后初始化
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-            new AIChatWidget();
+    function answer(question) {
+        const text = question.toLowerCase();
+        const topic = Object.values(knowledgeBase).find(item =>
+            item.keywords?.some(keyword => text.includes(keyword))
+        );
+        return pick(topic ? topic.answers : knowledgeBase.fallback);
+    }
+
+    function initChat() {
+        const widget = document.createElement('div');
+        widget.id = 'aiChatWidget';
+        widget.className = 'ai-chat-widget';
+        widget.innerHTML = `
+            <button type="button" class="chat-launch" aria-label="打开站内问答"
+                title="站内问答" aria-controls="chatPanel" aria-expanded="false">
+                <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                    <path d="M4.7 16.7a8.3 8.3 0 0 1-2-5.4C2.7 6.5 6.6 3 12 3s9.3 3.5 9.3 8.3-3.9 8.4-9.3 8.4a11 11 0 0 1-3.5-.6L4 21z"
+                        stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    <g fill="currentColor">
+                        <circle cx="8" cy="11.5" r="1"/>
+                        <circle cx="12" cy="11.5" r="1"/>
+                        <circle cx="16" cy="11.5" r="1"/>
+                    </g>
+                </svg>
+            </button>
+            <div class="chat-panel" id="chatPanel" role="region" aria-labelledby="chatTitle" hidden>
+                <div class="chat-header">
+                    <strong id="chatTitle">站内问答</strong>
+                    <span>本地知识库</span>
+                    <button type="button" id="chatCloseBtn" aria-label="收起站内问答">
+                        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M4 4l12 12M4 16L16 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="chat-messages" id="chatMessages" role="log" aria-label="对话记录" tabindex="0"></div>
+                <div class="chat-presets" role="group" aria-label="快捷提问">
+                    <button type="button" data-question="你擅长哪些技术？">技术栈</button>
+                    <button type="button" data-question="做过哪些项目？">项目经历</button>
+                    <button type="button" data-question="怎样联系你合作？">合作方式</button>
+                </div>
+                <form class="chat-compose">
+                    <input id="chatInput" type="text" aria-label="输入问题" maxlength="300"
+                        placeholder="想了解什么？" autocomplete="off" enterkeyhint="send" required>
+                    <button type="submit" id="chatSendBtn" aria-label="发送问题">
+                        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none">
+                            <path d="M10 16V4m-6 6 6-6 6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>`;
+        document.body.appendChild(widget);
+
+        const launch = widget.querySelector('.chat-launch');
+        const panel = widget.querySelector('#chatPanel');
+        const close = widget.querySelector('#chatCloseBtn');
+        const log = widget.querySelector('#chatMessages');
+        const input = widget.querySelector('#chatInput');
+        const viewport = window.visualViewport;
+
+        function appendMessage(text, sender) {
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble ' + sender;
+            bubble.textContent = text;
+            log.appendChild(bubble);
+        }
+
+        function ask(question) {
+            appendMessage(question, 'user');
+            appendMessage(answer(question), 'bot');
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // 部分手机浏览器弹出键盘后只缩小可视区域，固定定位的输入框会被遮住。
+        function fitViewport() {
+            if (!viewport || panel.hidden || viewport.scale !== 1) return;
+            const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+            widget.style.setProperty('--chat-inset', inset + 'px');
+            widget.style.setProperty('--chat-height', viewport.height + 'px');
+            widget.classList.toggle('chat-compact', viewport.height < 320);
+        }
+
+        function setOpen(open, restoreFocus = true) {
+            launch.hidden = open;
+            launch.setAttribute('aria-expanded', String(open));
+            panel.hidden = !open;
+            if (open) {
+                fitViewport();
+                viewport?.addEventListener('resize', fitViewport);
+                viewport?.addEventListener('scroll', fitViewport);
+                log.scrollTop = log.scrollHeight;
+                // 触屏设备先展示快捷提问，避免键盘一打开就遮住对话。
+                const target = window.matchMedia('(pointer: coarse)').matches ? close : input;
+                target.focus({ preventScroll: true });
+            } else {
+                viewport?.removeEventListener('resize', fitViewport);
+                viewport?.removeEventListener('scroll', fitViewport);
+                widget.style.removeProperty('--chat-inset');
+                if (restoreFocus) launch.focus({ preventScroll: true });
+            }
+        }
+
+        appendMessage(pick(knowledgeBase.greetings), 'bot');
+        launch.addEventListener('click', () => setOpen(true));
+        close.addEventListener('click', () => setOpen(false));
+        document.addEventListener('click', event => {
+            if (!panel.hidden && !widget.contains(event.target)) setOpen(false, false);
         });
+        widget.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !event.isComposing && !panel.hidden) {
+                event.stopPropagation();
+                setOpen(false);
+            }
+        });
+
+        widget.querySelectorAll('[data-question]').forEach(button => {
+            button.addEventListener('click', () => ask(button.dataset.question));
+        });
+        widget.querySelector('form').addEventListener('submit', event => {
+            event.preventDefault();
+            const question = input.value.trim();
+            if (question) {
+                ask(question);
+                input.value = '';
+            }
+            input.focus({ preventScroll: true });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initChat, { once: true });
     } else {
-        new AIChatWidget();
+        initChat();
     }
 })();
